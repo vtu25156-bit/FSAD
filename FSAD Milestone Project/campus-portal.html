@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Campus Event Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f3ee;
+    --cream: #ede9e0;
+    --accent: #d4431c;
+    --accent2: #1c5fd4;
+    --gold: #c9a84c;
+    --muted: #888880;
+    --card-bg: #ffffff;
+    --border: #ddd9cf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: var(--paper);
+    border-bottom: 1.5px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.7rem;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2.2rem; align-items: center; }
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    opacity: 0.65;
+    transition: opacity 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; }
+  .nav-cta {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    padding: 0.55rem 1.3rem !important;
+    opacity: 1 !important;
+    border-radius: 2px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--accent) !important; }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 72px;
+    overflow: hidden;
+  }
+  .hero-left {
+    padding: 6rem 3rem 4rem 3rem;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative;
+  }
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block; width: 28px; height: 1.5px;
+    background: var(--accent);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.5rem, 8vw, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    margin-bottom: 2rem;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--accent);
+    display: block;
+  }
+  .hero-desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 420px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: none; cursor: none;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--border);
+    cursor: none;
+    border-radius: 2px;
+    transition: border-color 0.2s, transform 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 2.5rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .hero-right {
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 40px);
+  }
+  .hero-card-stack {
+    position: relative;
+    width: 320px;
+    z-index: 2;
+  }
+  .floating-card {
+    background: var(--paper);
+    border-radius: 6px;
+    padding: 1.5rem;
+    position: absolute;
+    width: 300px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: float 6s ease-in-out infinite;
+  }
+  .floating-card:nth-child(1) { top: -160px; left: 0; animation-delay: 0s; }
+  .floating-card:nth-child(2) { top: -40px; left: 30px; animation-delay: -2s; }
+  .floating-card:nth-child(3) { top: 80px; left: -10px; animation-delay: -4s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+  }
+  .fc-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    margin-bottom: 0.7rem;
+    font-family: 'Space Mono', monospace;
+  }
+  .fc-tag.blue { background: var(--accent2); }
+  .fc-tag.gold { background: var(--gold); }
+  .fc-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .fc-meta { font-size: 0.78rem; color: var(--muted); }
+
+  /* Ticker */
+  .ticker {
+    background: var(--accent);
+    color: white;
+    padding: 0.65rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-flex;
+    gap: 4rem;
+    animation: ticker 25s linear infinite;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .ticker-item::before { content: '★ '; }
+
+  /* Section */
+  section { padding: 6rem 3rem; }
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 3.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+  .view-all {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 2px;
+    transition: color 0.2s;
+    cursor: none;
+    white-space: nowrap;
+  }
+  .view-all:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex; gap: 0.6rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.45rem 1.1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Events grid */
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1.5px solid var(--border);
+  }
+  .event-card {
+    background: var(--card-bg);
+    padding: 1.8rem;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .event-card::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s ease;
+  }
+  .event-card:hover { background: var(--cream); }
+  .event-card:hover::after { transform: scaleY(1); }
+
+  .event-date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .event-tag {
+    display: inline-block;
+    font-size: 0.63rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.55rem;
+    border-radius: 2px;
+    margin-bottom: 0.8rem;
+    font-family: 'Space Mono', monospace;
+  }
+  .tag-tech { background: #e8f0ff; color: var(--accent2); }
+  .tag-art { background: #fff0e8; color: var(--accent); }
+  .tag-science { background: #e8fff0; color: #1c9e5f; }
+  .tag-social { background: #fff8e8; color: #b8860b; }
+  .tag-sports { background: #f0e8ff; color: #7c1cd4; }
+  .tag-workshop { background: #ffe8e8; color: #c41c1c; }
+
+  .event-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+    color: var(--ink);
+  }
+  .event-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+  .event-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .event-venue {
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .event-spots {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .event-spots.low { color: #c41c1c; }
+  .register-btn {
+    margin-top: 1.2rem;
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 0.7rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: none;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .register-btn:hover { background: var(--ink); color: var(--paper); }
+  .register-btn.registered {
+    background: #e8fff0;
+    border-color: #1c9e5f;
+    color: #1c9e5f;
+  }
+
+  /* Featured Event */
+  .featured-section {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .featured-section .section-label { color: var(--gold); }
+  .featured-section .section-title { color: var(--paper); }
+  .featured-section .view-all { color: var(--paper); border-color: var(--paper); }
+  .featured-section .view-all:hover { color: var(--gold); border-color: var(--gold); }
+  .featured-event {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 0;
+    border: 1.5px solid rgba(255,255,255,0.1);
+  }
+  .featured-left {
+    background: var(--accent);
+    padding: 3rem;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .featured-big-date {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem;
+    line-height: 1;
+    color: rgba(255,255,255,0.2);
+  }
+  .featured-left h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    line-height: 1;
+    color: white;
+    letter-spacing: 0.02em;
+  }
+  .featured-left p { color: rgba(255,255,255,0.75); font-size: 0.9rem; line-height: 1.6; font-weight: 300; }
+  .featured-right { padding: 3rem; }
+  .featured-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .meta-item {}
+  .meta-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 0.3rem;
+  }
+  .meta-value { font-size: 0.95rem; font-weight: 500; color: rgba(255,255,255,0.9); }
+  .featured-desc { font-size: 0.9rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 2rem; font-weight: 300; }
+  .featured-speakers {
+    display: flex; gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .speaker-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink);
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .btn-featured {
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.9rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: none; cursor: none;
+    border-radius: 2px;
+    transition: opacity 0.2s, transform 0.15s;
+    display: inline-block;
+    text-decoration: none;
+  }
+  .btn-featured:hover { opacity: 0.85; transform: translateY(-2px); }
+
+  /* Calendar strip */
+  .calendar-strip {
+    display: flex; gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    margin-bottom: 3rem;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .calendar-strip::-webkit-scrollbar { display: none; }
+  .cal-day {
+    flex-shrink: 0;
+    width: 64px;
+    padding: 0.8rem 0.5rem;
+    text-align: center;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .cal-day:hover { border-color: var(--ink); }
+  .cal-day.active { background: var(--ink); border-color: var(--ink); }
+  .cal-day.has-event { border-color: var(--accent); }
+  .cal-weekday {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+  }
+  .cal-day.active .cal-weekday { color: rgba(255,255,255,0.6); }
+  .cal-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .cal-day.active .cal-num { color: var(--paper); }
+  .cal-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0.3rem auto 0;
+  }
+  .cal-day.active .cal-dot { background: var(--gold); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--paper);
+    width: 100%; max-width: 560px;
+    border-radius: 4px;
+    overflow: hidden;
+    transform: translateY(20px);
+    transition: transform 0.3s;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    background: var(--ink);
+    padding: 2rem;
+    color: var(--paper);
+    position: relative;
+  }
+  .modal-header h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.03em;
+  }
+  .modal-header p { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 0.3rem; font-weight: 300; }
+  .modal-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: rgba(255,255,255,0.1);
+    border: none; color: white;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: none;
+    transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { background: var(--accent); }
+  .modal-body { padding: 2rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--ink); }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .form-submit {
+    width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.9rem;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: none;
+    border-radius: 2px;
+    transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+  .form-submit:hover { background: var(--accent); }
+
+  /* Success state */
+  .success-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    display: none;
+  }
+  .success-icon {
+    width: 64px; height: 64px;
+    background: #e8fff0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1.5rem;
+  }
+  .success-state h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; margin-bottom: 0.5rem; }
+  .success-state p { color: var(--muted); font-size: 0.9rem; }
+
+  /* My registrations */
+  .registrations-section { background: var(--cream); }
+  .reg-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1.5px solid var(--border); }
+  .reg-item {
+    background: var(--card-bg);
+    padding: 1.2rem 1.5rem;
+    display: flex; align-items: center; gap: 1.5rem;
+    transition: background 0.2s;
+  }
+  .reg-item:hover { background: var(--paper); }
+  .reg-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--border);
+    line-height: 1;
+    min-width: 40px;
+  }
+  .reg-info { flex: 1; }
+  .reg-name { font-weight: 600; margin-bottom: 0.2rem; }
+  .reg-meta { font-size: 0.8rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .reg-status {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    font-family: 'Space Mono', monospace;
+  }
+  .status-confirmed { background: #e8fff0; color: #1c9e5f; }
+  .status-waitlist { background: #fff8e8; color: #b8860b; }
+  .status-pending { background: #f0e8ff; color: #7c1cd4; }
+
+  /* Footer */
+  footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    border-top: 3px solid var(--accent);
+  }
+  .footer-brand .nav-logo { display: block; margin-bottom: 0.8rem; }
+  .footer-brand p { font-size: 0.83rem; color: rgba(255,255,255,0.4); line-height: 1.6; font-weight: 300; max-width: 240px; }
+  .footer-col h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 1rem;
+  }
+  .footer-col a {
+    display: block;
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    transition: color 0.2s;
+    cursor: none;
+  }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom {
+    grid-column: 1 / -1;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.3);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Animations */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    footer { grid-template-columns: 1fr; }
+    .featured-event { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-logo">NEX<span>US</span></a>
+  <div class="nav-links">
+    <a href="#events">Events</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#featured">Featured</a>
+    <a href="#registrations">My Events</a>
+    <a href="#" class="nav-cta" onclick="openModal('general')">Register</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" style="padding:0">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Spring Semester 2026</div>
+    <h1 class="hero-title">
+      Campus<br>
+      <em>Events</em>
+      Portal
+    </h1>
+    <p class="hero-desc">Discover, register, and connect. Your gateway to every lecture, workshop, hackathon, and social event happening across campus.</p>
+    <div class="hero-actions">
+      <a href="#events" class="btn-primary">Browse Events</a>
+      <a href="#" class="btn-secondary" onclick="openModal('general')">Register Now</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="counter1">0</div>
+        <div class="stat-label">Events This Month</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="counter2">0</div>
+        <div class="stat-label">Registered Students</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="counter3">0</div>
+        <div class="stat-label">Departments</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-pattern"></div>
+    <div class="hero-card-stack" style="height:300px">
+      <div class="floating-card">
+        <div class="fc-tag">Workshop</div>
+        <div class="fc-title">ML & Neural Networks Bootcamp</div>
+        <div class="fc-meta">Mar 15 · Engineering Hall B</div>
+      </div>
+      <div class="floating-card">
+        <div class="fc-tag blue">Lecture</div>
+        <div class="fc-title">The Future of Quantum Computing</div>
+        <div class="fc-meta">Mar 18 · Main Auditorium</div>
+      </div>
+      <div class="floating-card">
+        <div class="fc-tag gold">Symposium</div>
+        <div class="fc-title">Annual Research Showcase 2026</div>
+        <div class="fc-meta">Mar 22 · Science Complex</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ticker -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Registration Open: Spring Hackathon 2026</span>
+    <span class="ticker-item">New Workshop Added: Data Visualization with Python</span>
+    <span class="ticker-item">Limited Spots: Biotech Seminar — 8 seats left</span>
+    <span class="ticker-item">Keynote: Prof. Ada Nwosu on Climate Modeling</span>
+    <span class="ticker-item">Registration Open: Spring Hackathon 2026</span>
+    <span class="ticker-item">New Workshop Added: Data Visualization with Python</span>
+    <span class="ticker-item">Limited Spots: Biotech Seminar — 8 seats left</span>
+    <span class="ticker-item">Keynote: Prof. Ada Nwosu on Climate Modeling</span>
+  </div>
+</div>
+
+<!-- Featured Event -->
+<section class="featured-section" id="featured" style="padding: 5rem 3rem">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Don't Miss</div>
+      <div class="section-title">Featured Event</div>
+    </div>
+    <a href="#events" class="view-all">All Events →</a>
+  </div>
+  <div class="featured-event fade-up">
+    <div class="featured-left">
+      <div class="featured-big-date">22</div>
+      <div>
+        <h2>Annual Research Showcase 2026</h2>
+        <p style="margin-top:1rem">A celebration of academic excellence — students and faculty present groundbreaking research across disciplines.</p>
+      </div>
+    </div>
+    <div class="featured-right">
+      <div class="featured-meta">
+        <div class="meta-item">
+          <div class="meta-label">Date & Time</div>
+          <div class="meta-value">March 22, 2026 · 10:00 AM</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Venue</div>
+          <div class="meta-value">Science Complex, Hall A</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Duration</div>
+          <div class="meta-value">Full Day Event</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Capacity</div>
+          <div class="meta-value">500 Attendees</div>
+        </div>
+      </div>
+      <p class="featured-desc">Join us for an immersive full-day showcase featuring poster sessions, panel discussions, and live demonstrations from over 80 research teams across 12 departments. Networking lunch included.</p>
+      <div class="featured-speakers">
+        <div class="speaker-avatar">AN</div>
+        <div class="speaker-avatar">RK</div>
+        <div class="speaker-avatar">SC</div>
+        <div class="speaker-avatar" style="background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); font-size: 0.65rem;">+14</div>
+      </div>
+      <button class="btn-featured" onclick="openModal('Annual Research Showcase 2026')">Reserve Your Spot</button>
+    </div>
+  </div>
+</section>
+
+<!-- Events -->
+<section id="events" style="padding: 5rem 3rem">
+  <div class="section-header fade-up">
+    <div>
+      <div class="section-label">This Month</div>
+      <div class="section-title">Upcoming Events</div>
+    </div>
+    <a href="#" class="view-all">View Calendar →</a>
+  </div>
+  <div class="filter-bar fade-up">
+    <button class="filter-btn active" onclick="filterEvents('all', this)">All</button>
+    <button class="filter-btn" onclick="filterEvents('tech', this)">Technology</button>
+    <button class="filter-btn" onclick="filterEvents('science', this)">Science</button>
+    <button class="filter-btn" onclick="filterEvents('art', this)">Arts & Culture</button>
+    <button class="filter-btn" onclick="filterEvents('social', this)">Social</button>
+    <button class="filter-btn" onclick="filterEvents('sports', this)">Sports</button>
+    <button class="filter-btn" onclick="filterEvents('workshop', this)">Workshops</button>
+  </div>
+  <div class="events-grid" id="eventsGrid"></div>
+</section>
+
+<!-- Calendar -->
+<section class="registrations-section" id="calendar" style="padding: 5rem 3rem">
+  <div class="section-header fade-up">
+    <div>
+      <div class="section-label">March 2026</div>
+      <div class="section-title">Event Calendar</div>
+    </div>
+  </div>
+  <div class="calendar-strip" id="calendarStrip"></div>
+  <div id="dayEvents" style="font-size: 0.9rem; color: var(--muted); font-style: italic;">Select a date to view events.</div>
+</section>
+
+<!-- Registrations -->
+<section id="registrations" style="padding: 5rem 3rem">
+  <div class="section-header fade-up">
+    <div>
+      <div class="section-label">Your Schedule</div>
+      <div class="section-title">My Registrations</div>
+    </div>
+  </div>
+  <div class="reg-list fade-up" id="regList"></div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo">NEX<span style="color:var(--accent)">US</span></a>
+    <p>Uniting the campus community through events, experiences, and shared discovery.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Navigate</h4>
+    <a href="#events">Upcoming Events</a>
+    <a href="#featured">Featured</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#registrations">My Events</a>
+  </div>
+  <div class="footer-col">
+    <h4>Resources</h4>
+    <a href="#">Student Affairs</a>
+    <a href="#">Campus Map</a>
+    <a href="#">Contact Us</a>
+    <a href="#">Accessibility</a>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Nexus Campus Portal · All Rights Reserved</span>
+    <span>Spring Semester 2026</span>
+  </div>
+</footer>
+
+<!-- Registration Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalEventName">Event Registration</h3>
+      <p id="modalEventSub">Complete the form to secure your spot</p>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="firstName" placeholder="Jane">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="lastName" placeholder="Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Student Email</label>
+        <input type="email" id="email" placeholder="jane.doe@university.edu">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Student ID</label>
+          <input type="text" id="studentId" placeholder="STU2026XXXXX">
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <select id="department">
+            <option value="">Select dept.</option>
+            <option>Computer Science</option>
+            <option>Engineering</option>
+            <option>Biology & Life Sciences</option>
+            <option>Physics</option>
+            <option>Mathematics</option>
+            <option>Arts & Humanities</option>
+            <option>Business</option>
+            <option>Social Sciences</option>
+            <option>Medicine</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dietary / Accessibility Requirements</label>
+        <textarea id="notes" placeholder="Let us know if you have any special requirements..."></textarea>
+      </div>
+      <button class="form-submit" onclick="submitRegistration()">Confirm Registration</button>
+    </div>
+    <div class="success-state" id="successState">
+      <div class="success-icon">✓</div>
+      <h3>You're Registered!</h3>
+      <p>A confirmation has been sent to your email. See you at the event!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Cursor ---
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 60);
+});
+
+// --- Events data ---
+const events = [
+  { id: 1, title: 'ML & Neural Networks Bootcamp', date: 'Mar 15', time: '9:00 AM', venue: 'Engineering Hall B', tag: 'workshop', tagLabel: 'Workshop', tagClass: 'tag-workshop', desc: 'Hands-on intensive workshop covering deep learning fundamentals, model training, and real-world deployment strategies.', spots: 32, total: 40, registered: false },
+  { id: 2, title: 'Philosophy & Ethics Colloquium', date: 'Mar 16', time: '2:00 PM', venue: 'Humanities Building', tag: 'art', tagLabel: 'Arts', tagClass: 'tag-art', desc: 'An open dialogue on the moral dimensions of emerging technologies, AI governance, and digital rights.', spots: 60, total: 60, registered: false },
+  { id: 3, title: 'Quantum Computing Lecture', date: 'Mar 18', time: '11:00 AM', venue: 'Main Auditorium', tag: 'tech', tagLabel: 'Technology', tagClass: 'tag-tech', desc: 'Prof. Reena Kapoor explores recent breakthroughs in quantum error correction and what it means for cryptography.', spots: 12, total: 200, registered: false },
+  { id: 4, title: 'Campus Biodiversity Walk', date: 'Mar 19', time: '7:00 AM', venue: 'East Campus Gardens', tag: 'science', tagLabel: 'Science', tagClass: 'tag-science', desc: 'A guided early-morning walk identifying native species, ecosystem dynamics, and urban wildlife conservation.', spots: 18, total: 25, registered: false },
+  { id: 5, title: 'Spring Inter-College Sports Meet', date: 'Mar 20', time: '3:00 PM', venue: 'Athletic Complex', tag: 'sports', tagLabel: 'Sports', tagClass: 'tag-sports', desc: 'Compete or cheer in the annual sports meet featuring track & field, basketball, badminton, and swimming.', spots: 150, total: 300, registered: false },
+  { id: 6, title: 'Annual Research Showcase', date: 'Mar 22', time: '10:00 AM', venue: 'Science Complex', tag: 'science', tagLabel: 'Science', tagClass: 'tag-science', desc: 'Students and faculty present groundbreaking research across disciplines. Poster sessions, panels, and demos.', spots: 247, total: 500, registered: false },
+  { id: 7, title: 'International Food & Culture Fest', date: 'Mar 23', time: '12:00 PM', venue: 'Student Union Plaza', tag: 'social', tagLabel: 'Social', tagClass: 'tag-social', desc: 'Celebrate global diversity with food stalls, performances, cultural exhibitions, and live music from 30+ nations.', spots: 400, total: 500, registered: false },
+  { id: 8, title: 'UX Design Sprint', date: 'Mar 25', time: '10:00 AM', venue: 'Innovation Lab', tag: 'tech', tagLabel: 'Technology', tagClass: 'tag-tech', desc: 'A collaborative 6-hour sprint where teams design, prototype, and pitch user-centered digital solutions.', spots: 5, total: 30, registered: false },
+  { id: 9, title: 'Climate Action Forum', date: 'Mar 27', time: '4:00 PM', venue: 'Policy Studies Hall', tag: 'science', tagLabel: 'Science', tagClass: 'tag-science', desc: 'Cross-disciplinary panel discussion on sustainable campus initiatives, global policy, and youth activism.', spots: 80, total: 100, registered: false },
+];
+
+let activeFilter = 'all';
+let currentEventName = '';
+let registrations = [
+  { name: 'Data Structures & Algorithms Workshop', date: 'Mar 10 · 2:00 PM', venue: 'CS Lab 3', status: 'confirmed' },
+  { name: 'Entrepreneurship Summit', date: 'Mar 12 · 9:00 AM', venue: 'Business School', status: 'confirmed' },
+  { name: 'Advanced Biotech Seminar', date: 'Mar 14 · 11:00 AM', venue: 'Life Sciences Building', status: 'waitlist' },
+];
+
+function renderEvents(filter) {
+  const grid = document.getElementById('eventsGrid');
+  const filtered = filter === 'all' ? events : events.filter(e => e.tag === filter);
+  grid.innerHTML = filtered.map(ev => {
+    const low = ev.spots <= 10;
+    const full = ev.spots === 0;
+    return `
+    <div class="event-card" data-tag="${ev.tag}">
+      <div class="event-date-badge">📅 ${ev.date} · ${ev.time}</div>
+      <div class="event-tag ${ev.tagClass}">${ev.tagLabel}</div>
+      <div class="event-title">${ev.title}</div>
+      <div class="event-desc">${ev.desc}</div>
+      <div class="event-footer">
+        <div class="event-venue">📍 ${ev.venue}</div>
+        <div class="event-spots ${low && !full ? 'low' : ''}">
+          ${full ? '🔴 Full' : low ? `⚡ ${ev.spots} left` : `${ev.spots} / ${ev.total} spots`}
+        </div>
+      </div>
+      <button class="register-btn ${ev.registered ? 'registered' : ''}" onclick="openModal('${ev.title}')">
+        ${ev.registered ? '✓ Registered' : full ? 'Join Waitlist' : 'Register →'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function filterEvents(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEvents(filter);
+}
+
+// --- Calendar ---
+const calEvents = {
+  15: ['ML Bootcamp', 'Biology Lab Session'],
+  16: ['Philosophy Colloquium'],
+  18: ['Quantum Computing Lecture'],
+  19: ['Biodiversity Walk'],
+  20: ['Sports Meet'],
+  22: ['Research Showcase'],
+  23: ['Food & Culture Fest'],
+  25: ['UX Design Sprint'],
+  27: ['Climate Forum'],
+};
+
+function renderCalendar() {
+  const strip = document.getElementById('calendarStrip');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = '';
+  const today = 9;
+  for (let d = 1; d <= 31; d++) {
+    const dow = new Date(2026, 2, d).getDay();
+    const hasEv = calEvents[d];
+    html += `<div class="cal-day ${d === today ? 'active' : ''} ${hasEv ? 'has-event' : ''}" onclick="showDayEvents(${d}, this)">
+      <div class="cal-weekday">${days[dow]}</div>
+      <div class="cal-num">${d}</div>
+      ${hasEv ? '<div class="cal-dot"></div>' : ''}
+    </div>`;
+  }
+  strip.innerHTML = html;
+}
+
+function showDayEvents(day, el) {
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  const evs = calEvents[day];
+  const container = document.getElementById('dayEvents');
+  if (evs) {
+    container.innerHTML = `<strong style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:0.03em;">March ${day}</strong><br>` +
+      evs.map(e => `<div style="margin-top:0.7rem;padding:0.8rem 1rem;background:white;border-left:3px solid var(--accent);font-size:0.9rem;font-weight:500">${e}</div>`).join('');
+  } else {
+    container.innerHTML = `<div style="font-style:italic;color:var(--muted)">No events on March ${day}.</div>`;
+  }
+}
+
+// --- Registrations ---
+function renderRegistrations() {
+  const list = document.getElementById('regList');
+  if (!registrations.length) {
+    list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted);font-style:italic">No registrations yet. Browse events and sign up!</div>';
+    return;
+  }
+  list.innerHTML = registrations.map((r, i) => `
+    <div class="reg-item">
+      <div class="reg-num">0${i + 1}</div>
+      <div class="reg-info">
+        <div class="reg-name">${r.name}</div>
+        <div class="reg-meta">${r.date} · ${r.venue}</div>
+      </div>
+      <div class="reg-status status-${r.status}">${r.status.charAt(0).toUpperCase() + r.status.slice(1)}</div>
+    </div>`).join('');
+}
+
+// --- Modal ---
+function openModal(name) {
+  currentEventName = name;
+  document.getElementById('modalEventName').textContent = name === 'general' ? 'Event Registration' : name;
+  document.getElementById('modalEventSub').textContent = 'Complete the form to secure your spot';
+  document.getElementById('modalForm').style.display = 'block';
+  document.getElementById('successState').style.display = 'none';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+function submitRegistration() {
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  const em = document.getElementById('email').value.trim();
+  const sid = document.getElementById('studentId').value.trim();
+  if (!fn || !ln || !em || !sid) {
+    alert('Please fill in all required fields.');
+    return;
+  }
+  document.getElementById('modalForm').style.display = 'none';
+  document.getElementById('successState').style.display = 'block';
+
+  if (currentEventName && currentEventName !== 'general') {
+    registrations.unshift({ name: currentEventName, date: 'Upcoming', venue: 'See event details', status: 'confirmed' });
+    renderRegistrations();
+  }
+
+  setTimeout(closeModal, 2800);
+}
+
+// --- Counters ---
+function animateCounter(id, target, suffix = '') {
+  let start = 0;
+  const step = target / 60;
+  const el = document.getElementById(id);
+  const interval = setInterval(() => {
+    start += step;
+    if (start >= target) { el.textContent = target + suffix; clearInterval(interval); return; }
+    el.textContent = Math.floor(start) + suffix;
+  }, 16);
+}
+
+// --- Intersection observer ---
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Counter trigger on hero in view
+const heroObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    animateCounter('counter1', 24);
+    animateCounter('counter2', 1847);
+    animateCounter('counter3', 12);
+  }
+}, { threshold: 0.5 });
+heroObserver.observe(document.querySelector('.hero-stats'));
+
+// --- Init ---
+renderEvents('all');
+renderCalendar();
+renderRegistrations();
+</script>
+</body>
+</html>
